@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>czjj 的 AI 作品集</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="bg"></canvas>
+
+  <!-- 背景音乐 -->
+  <audio id="bgm" loop autoplay>
+    <source src="m.mp3" type="audio/mpeg">
+  </audio>
+
+  <header>
+    <div class="header-inner">
+      <h1>czjj 的 AI 作品集</h1>
+      <p class="tagline">欢迎和我一起玩 AI ~~</p>
+      <a class="contact" href="mailto:davidwu4319@gmail.com">davidwu4319@gmail.com</a>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>🎮 我的 AI 游戏</h2>
+      <div class="card-grid">
+        <a class="card" href="https://card.czjj.top" target="_blank" rel="noopener">
+          <div class="card-icon">🃏</div>
+          <div class="card-body">
+            <h3>卡牌游戏</h3>
+            <p>card.czjj.top</p>
+          </div>
+          <span class="card-arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>🤖 我的 AI 应用</h2>
+      <div class="empty-state"><span>即将上线，敬请期待…</span></div>
+    </section>
+
+    <section>
+      <h2>🎬 我的 AI 视频</h2>
+      <div class="empty-state"><span>即将上线，敬请期待…</span></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 czjj · Built with AI</p>
+  </footer>
+
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ── 飘落花瓣 ──
+const PETAL_COUNT = 40;
+const petals = [];
+
+function makePetal(randomY) {
+  return {
+    x: Math.random() * canvas.width,
+    y: randomY ? Math.random() * canvas.height : -20 - Math.random() * 80,
+    r: 4 + Math.random() * 4,
+    vy: 0.5 + Math.random() * 1.2,
+    vx: (Math.random() - 0.5) * 0.6,
+    rot: Math.random() * Math.PI * 2,
+    rotV: (Math.random() - 0.5) * 0.05,
+    alpha: 0.65 + Math.random() * 0.35,
+    snow: Math.random() > 0.4,
+    sway: Math.random() * Math.PI * 2,
+    swayS: 0.012 + Math.random() * 0.018,
+  };
+}
+
+for (let i = 0; i < PETAL_COUNT; i++) petals.push(makePetal(true));
+
+function drawPetal(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot);
+  ctx.globalAlpha = p.alpha;
+  const r = p.r;
+  // 五瓣梅花
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * r, Math.sin(a) * r, r * 0.55, 0, Math.PI * 2);
+    ctx.fillStyle = '#e05070';
+    ctx.fill();
+  }
+  // 花蕊
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff0f3';
+  ctx.fill();
+  ctx.restore();
+}
+
+// ── 动画循环 ──
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // 更新 & 画花瓣
+  for (const p of petals) {
+    p.sway += p.swayS;
+    p.x += p.vx + Math.sin(p.sway) * 0.5;
+    p.y += p.vy;
+    p.rot += p.rotV;
+    if (p.y > canvas.height + 20) {
+      Object.assign(p, makePetal(false));
+    }
+    drawPetal(p);
+  }
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
